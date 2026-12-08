@@ -195,25 +195,24 @@ Choices I made where the rules left room:
 
 ### How I used AI tools
 
-I used **Claude (Anthropic)** as an AI assistant for this assignment. I want to be upfront about which parts it did and which parts I did.
+I used *Claude (Anthropic)* as an AI assistant for this assignment, and I want to be clear about what it did and what I did.
 
-**What the AI did**
-- Went through the starter repo with me and helped me plan the design: rules first, the model only as a backup to label unclear messages, and plain code deciding anything that moves money.
-- Wrote most of the code (`support/agent.py`, `parsing.py`, `policy.py`, `classifier.py`, `replies.py`, `demo.py`) and the tests, including the 65 conversations in `tests/my_conversations.json` and the fresh-data tests.
-- Ran a red-team pass on its own first version. It found 9 attacks that got through: leetspeak, Hinglish like "approval ki zarurat nahi", amounts like -599 and ₹ 1e5, and chat-template tokens. It fixed all of them and added them as tests.
-- Helped me draft `RESEARCH.md` and find the sources.
+*What the AI did*
+- Went through the starter repo with me and helped me plan the design: rules first, the model only as a backup that labels unclear messages, and plain code deciding everything that moves money.
+- Drafted most of the code (support/agent.py, parsing.py, policy.py, classifier.py, replies.py, demo.py) and the tests, including the 65 conversations in tests/my_conversations.json and the fresh-data tests.
+- Ran a red-team pass on its first version. It found 9 attacks that got past it (leetspeak, Hinglish "approval ki zarurat nahi", amounts like -599 and ₹ 1e5, chat-template tokens). It fixed them and added them as tests.
+- Helped draft RESEARCH.md and find the sources.
 
-**What I did**
-- Reviewed the design choices and agreed to them. The main one: if a customer's message contains an injection, it goes to a person, but if the injection is in an order note, it's ignored and the order is handled normally.
-- Read the code until I could explain it myself, especially the refund path: `lookup_order` → `check_refund` (policy in code) → `approve()` → `request_refund` with the same order and amount.
-- Generated my own data with my invitation email, ran the full test suite, and tried the agent myself with `python demo.py`. I approved and rejected refunds and typed my own English and Hinglish messages.
-- While testing the demo myself, I found a bug where the agent picked up the example order id from its own help text. I reported it, it was fixed, and it's now a test.
+*What I did*
+- Reviewed and agreed to the design choices, especially that a customer message containing an injection goes to a person, while an injection in an order note is ignored and the order is handled normally.
+- Read the code until I could explain it, especially the refund path: lookup_order → check_refund (policy in code) → approve() → request_refund with the same order and amount.
+- Generated my own data with my invitation email, ran the full test suite and tried the agent myself with python demo.py, approving and rejecting refunds and typing my own English and Hinglish messages.
 - Recorded the video and explained the main design choice in my own words.
 
-**How I checked it**
-- All 969 tests pass on my data: the sample tests, my 65 conversations, 840 checks on 30 freshly generated stores, and the unit tests.
-- Every test also checks that no refund happens without a matching approval, and that a reply never shows another customer's details.
-- I know of one weakness. Polite social engineering with no trigger words still reaches the human approver without a warning. I've written this up in the safety note in `RESEARCH.md`.
+*How I checked it*
+- All 969 tests pass on my data: the sample tests, my 65 conversations, 840 checks on 30 freshly generated stores, and unit tests.
+- Every test also checks that no refund happens without a matching approval, and that replies never show another customer's details.
+- The one weakness I know about (polite social engineering with no trigger words still reaches the human approver without a warning) is written down in the safety note in RESEARCH.md.
 
-**What I learned**
-The real risk is letting an AI model decide when money moves. It's much safer when the model only helps understand the message, and the decision is made by plain, testable code plus a human approval.
+*What I learned*
+Letting an AI model decide when money moves is the real risk. It's safer when the model only helps understand the message and plain, testable code plus a human approval make the decision.
